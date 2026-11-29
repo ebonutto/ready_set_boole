@@ -168,3 +168,12 @@ pub fn substitute(formula: &str, variables: &[char], mask: usize) -> String {
 
     result
 }
+
+pub fn collect_variables(formula: &str) -> Vec<char> {
+    let mut variables: Vec<char> = formula.chars().filter(|c| c.is_ascii_uppercase()).collect();
+
+    variables.sort();
+    variables.dedup();
+
+    variables
+}

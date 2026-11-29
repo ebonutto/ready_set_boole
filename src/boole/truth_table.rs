@@ -1,3 +1,4 @@
+use super::boole::{collect_variables, substitute};
 use super::boolean_evaluation::eval_formula;
 
 fn print_header(variables: &[char]) {
@@ -23,14 +24,11 @@ fn print_row(n: usize, mask: usize, result: bool) {
 }
 
 pub fn print_truth_table(formula: &str) {
-    let mut variables: Vec<char> = formula.chars().filter(|c| c.is_ascii_uppercase()).collect();
+    let mut variables = collect_variables(formula);
 
     if variables.is_empty() {
         panic!("print_truth_table: no variable found");
     }
-
-    variables.sort();
-    variables.dedup();
 
     let n = variables.len();
 

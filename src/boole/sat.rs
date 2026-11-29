@@ -1,14 +1,12 @@
+use super::boole::{collect_variables, substitute};
 use super::boolean_evaluation::eval_formula;
 
 pub fn sat(formula: &str) -> bool {
-    let mut variables: Vec<char> = formula.chars().filter(|c| c.is_ascii_uppercase()).collect();
+    let mut variables = collect_variables(formula);
 
     if variables.is_empty() {
         return eval_formula(formula);
     }
-
-    variables.sort();
-    variables.dedup();
 
     let n = variables.len();
 
