@@ -38,13 +38,13 @@ mod tests {
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "map must be between 0 and 1")]
     fn out_of_range_below_zero() {
         reverse_map(-0.1);
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "map must be between 0 and 1")]
     fn out_of_range_above_one() {
         reverse_map(1.1);
     }

@@ -95,25 +95,25 @@ mod tests {
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "final stack")]
     fn empty() {
         eval_formula("");
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "stack underflow")]
     fn missing_operand() {
         eval_formula("1&");
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "final stack")]
     fn leftover_values() {
         eval_formula("11");
     }
 
     #[test]
-    #[should_panic]
+    #[should_panic(expected = "invalid character")]
     fn invalid_character() {
         eval_formula("A");
     }
