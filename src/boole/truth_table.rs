@@ -24,7 +24,7 @@ fn print_row(n: usize, mask: usize, result: bool) {
 }
 
 pub fn print_truth_table(formula: &str) {
-    let mut variables = collect_variables(formula);
+    let variables = collect_variables(formula);
 
     if variables.is_empty() {
         panic!("print_truth_table: no variable found");
@@ -38,5 +38,16 @@ pub fn print_truth_table(formula: &str) {
     for mask in 0..(1usize << n) {
         let result = eval_formula(&substitute(formula, &variables, mask));
         print_row(n, mask, result);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "no variable found")]
+    fn empty() {
+        print_truth_table("");
     }
 }
