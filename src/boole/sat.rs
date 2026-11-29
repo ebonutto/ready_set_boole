@@ -13,18 +13,7 @@ pub fn sat(formula: &str) -> bool {
     let n = variables.len();
 
     for mask in 0..(1usize << n) {
-        let mut substituted = String::with_capacity(formula.len());
-
-        for c in formula.chars() {
-            if let Some(pos) = variables.iter().position(|&v| v == c) {
-                let bit = (mask >> (n - 1 - pos)) & 1;
-                substituted.push(if bit == 1 { '1' } else { '0' });
-            } else {
-                substituted.push(c);
-            }
-        }
-
-        if eval_formula(&substituted) {
+        if eval_formula(&substitute(formula, &variables, mask)) {
             return true;
         }
     }

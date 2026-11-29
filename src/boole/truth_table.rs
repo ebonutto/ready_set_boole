@@ -26,7 +26,7 @@ pub fn print_truth_table(formula: &str) {
     let mut variables: Vec<char> = formula.chars().filter(|c| c.is_ascii_uppercase()).collect();
 
     if variables.is_empty() {
-        panic!("print_truth_table: invalid formula: no variable found");
+        panic!("print_truth_table: no variable found");
     }
 
     variables.sort();
@@ -38,19 +38,7 @@ pub fn print_truth_table(formula: &str) {
     print_separator_line(n);
 
     for mask in 0..(1usize << n) {
-        let mut substituted = String::with_capacity(formula.len());
-
-        for c in formula.chars() {
-            if let Some(pos) = variables.iter().position(|&v| v == c) {
-                let bit = (mask >> (n - 1 - pos)) & 1;
-                substituted.push(if bit == 1 { '1' } else { '0' });
-            } else {
-                substituted.push(c);
-            }
-        }
-
-        let result = eval_formula(&substituted);
-
+        let result = eval_formula(&substitute(formula, &variables, mask));
         print_row(n, mask, result);
     }
 }

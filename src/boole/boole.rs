@@ -18,61 +18,61 @@ pub fn parse(formula: &str) -> Formula {
             '!' => {
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '!'");
+                    .expect("parse: stack underflow on '!'");
                 stack.push(Formula::Not(Box::new(a)));
             }
             '&' => {
                 let b = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '&'");
+                    .expect("parse: stack underflow on '&'");
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '&'");
+                    .expect("parse: stack underflow on '&'");
                 stack.push(Formula::And(Box::new(a), Box::new(b)));
             }
             '|' => {
                 let b = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '|'");
+                    .expect("parse: stack underflow on '|'");
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '|'");
+                    .expect("parse: stack underflow on '|'");
                 stack.push(Formula::Or(Box::new(a), Box::new(b)));
             }
             '^' => {
                 let b = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '^'");
+                    .expect("parse: stack underflow on '^'");
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '^'");
+                    .expect("parse: stack underflow on '^'");
                 stack.push(Formula::Xor(Box::new(a), Box::new(b)));
             }
             '>' => {
                 let b = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '>'");
+                    .expect("parse: stack underflow on '>'");
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '>'");
+                    .expect("parse: stack underflow on '>'");
                 stack.push(Formula::Implies(Box::new(a), Box::new(b)));
             }
             '=' => {
                 let b = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '='");
+                    .expect("parse: stack underflow on '='");
                 let a = stack
                     .pop()
-                    .expect("parse: invalid formula: stack underflow on '='");
+                    .expect("parse: stack underflow on '='");
                 stack.push(Formula::Equiv(Box::new(a), Box::new(b)));
             }
-            _ => panic!("parse: invalid formula: invalid character '{}'", c),
+            _ => panic!("parse: invalid character '{}'", c),
         }
     }
 
     if stack.len() != 1 {
         panic!(
-            "parse: invalid formula: final stack has {} element(s) instead of 1",
+            "parse: final stack has {} element(s) instead of 1",
             stack.len()
         );
     }
@@ -117,17 +117,17 @@ pub fn to_nnf(f: Formula) -> Formula {
 
         Formula::Or(a, b) => Formula::Or(Box::new(to_nnf(*a)), Box::new(to_nnf(*b))),
 
-        // (A ^ B) <=> (A & !B) | (!A & B)
+        // A ^ B <=> (A & !B) | (!A & B)
         Formula::Xor(a, b) => {
             let left = Formula::And(a.clone(), Box::new(Formula::Not(b.clone())));
             let right = Formula::And(Box::new(Formula::Not(a)), b);
             to_nnf(Formula::Or(Box::new(left), Box::new(right)))
         }
 
-        // (A > B) <=> !A | B
+        // A > B <=> !A | B
         Formula::Implies(a, b) => to_nnf(Formula::Or(Box::new(Formula::Not(a)), b)),
 
-        // (A = B) <=> (A & B) | (!A & !B)
+        // A = B <=> (A & B) | (!A & !B)
         Formula::Equiv(a, b) => {
             let left = Formula::And(a.clone(), b.clone());
             let right = Formula::And(Box::new(Formula::Not(a)), Box::new(Formula::Not(b)));
@@ -160,7 +160,6 @@ pub fn to_cnf(f: Formula) -> Formula {
         Formula::Or(a, b) => distribute_or(to_cnf(*a), to_cnf(*b)),
         other => other,
     }
-    // right_associate(cnf)
 }
 
 pub fn to_rpn(f: &Formula) -> String {
@@ -173,4 +172,21 @@ pub fn to_rpn(f: &Formula) -> String {
         Formula::Implies(a, b) => format!("{}{}>", to_rpn(a), to_rpn(b)),
         Formula::Equiv(a, b) => format!("{}{}=", to_rpn(a), to_rpn(b)),
     }
+}
+
+pub fn substitute(formula: &str, variables: &[char], mask: usize) -> String {
+    let n = variables.len();
+    let mut result = String::with_capacity(formula.len());
+
+    for c in formula.chars() {
+        match variables.iter().position(|&v| v == c) {
+            Some(pos) => {
+                let bit = (mask >> (n - 1 - pos)) & 1;
+                result.push(if bit == 1 { '1' } else { '0' });
+            }
+            None => result.push(c),
+        }
+    }
+
+    result
 }

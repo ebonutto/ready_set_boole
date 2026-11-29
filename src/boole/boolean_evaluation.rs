@@ -8,61 +8,61 @@ pub fn eval_formula(formula: &str) -> bool {
             '!' => {
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '!'");
+                    .expect("eval_formula: stack underflow on '!'");
                 stack.push(!a);
             }
             '&' => {
                 let b: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '&'");
+                    .expect("eval_formula: stack underflow on '&'");
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '&'");
+                    .expect("eval_formula: stack underflow on '&'");
                 stack.push(a & b);
             }
             '|' => {
                 let b: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '|'");
+                    .expect("eval_formula: stack underflow on '|'");
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '|'");
+                    .expect("eval_formula: stack underflow on '|'");
                 stack.push(a | b);
             }
             '^' => {
                 let b: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '^'");
+                    .expect("eval_formula: stack underflow on '^'");
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '^'");
+                    .expect("eval_formula: stack underflow on '^'");
                 stack.push(a ^ b);
             }
             '>' => {
                 let b: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '>'");
+                    .expect("eval_formula: stack underflow on '>'");
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '>'");
+                    .expect("eval_formula: stack underflow on '>'");
                 stack.push(!a | b);
             }
             '=' => {
                 let b: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '='");
+                    .expect("eval_formula: stack underflow on '='");
                 let a: bool = stack
                     .pop()
-                    .expect("eval_formula: invalid formula: stack underflow on '='");
+                    .expect("eval_formula: stack underflow on '='");
                 stack.push(a == b);
             }
-            _ => panic!("eval_formula: invalid formula: invalid character '{}'", c),
+            _ => panic!("eval_formula: invalid character '{}'", c),
         }
     }
 
     if stack.len() != 1 {
         panic!(
-            "eval_formula: invalid formula: final stack has {} element(s) instead of 1",
+            "eval_formula: final stack has {} element(s) instead of 1",
             stack.len()
         );
     }
