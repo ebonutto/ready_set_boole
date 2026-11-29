@@ -1,12 +1,8 @@
 use std::collections::HashSet;
 
 pub fn eval_set(formula: &str, sets: Vec<Vec<i32>>) -> Vec<i32> {
-    // Compute the universal set: union of all given sets.
     let universe: HashSet<i32> = sets.iter().flatten().copied().collect();
-
-    // Convert each input set into a HashSet for efficient operations.
     let sets: Vec<HashSet<i32>> = sets.into_iter().map(|s| s.into_iter().collect()).collect();
-
     let mut stack: Vec<HashSet<i32>> = Vec::new();
 
     for c in formula.chars() {
@@ -42,15 +38,14 @@ pub fn eval_set(formula: &str, sets: Vec<Vec<i32>>) -> Vec<i32> {
                 stack.push(a.symmetric_difference(&b).copied().collect());
             }
             '>' => {
-                // a > b  <=>  !a | b
+                // A > B <=> !A | B
                 let b = stack.pop().expect("eval_set: stack underflow on '>'");
                 let a = stack.pop().expect("eval_set: stack underflow on '>'");
                 let not_a: HashSet<i32> = universe.difference(&a).copied().collect();
                 stack.push(not_a.union(&b).copied().collect());
             }
             '=' => {
-                // a = b  <=>  same elements (symmetric difference is empty
-                // would mean equal, but we want the SET semantics: (a&b)|(!a&!b))
+                // A = B <=> (A & B) | (!A & !B)
                 let b = stack.pop().expect("eval_set: stack underflow on '='");
                 let a = stack.pop().expect("eval_set: stack underflow on '='");
                 let not_a: HashSet<i32> = universe.difference(&a).copied().collect();
@@ -65,11 +60,10 @@ pub fn eval_set(formula: &str, sets: Vec<Vec<i32>>) -> Vec<i32> {
 
     if stack.len() != 1 {
         panic!(
-            "eval_set: invalid formula: final stack has {} element(s) instead of 1",
+            "eval_set: final stack has {} element(s) instead of 1",
             stack.len()
         );
     }
-
     stack.pop().unwrap().into_iter().collect()
 }
 
@@ -83,7 +77,9 @@ mod tests {
     }
 
     #[test]
-    fn test_subject_examples() {
+    fn basic() {
+        assert_eq!(sorted(eval_set("A", vec![vec![0, 1, 2]])), vec![0, 1, 2]);
+        assert_eq!(sorted(eval_set("A!", vec![vec![0, 1, 2]])), vec![]);
         assert_eq!(
             sorted(eval_set("AB&", vec![vec![0, 1, 2], vec![0, 3, 4]])),
             vec![0]
@@ -92,6 +88,62 @@ mod tests {
             sorted(eval_set("AB|", vec![vec![0, 1, 2], vec![3, 4, 5]])),
             vec![0, 1, 2, 3, 4, 5]
         );
-        assert_eq!(eval_set("A!", vec![vec![0, 1, 2]]), Vec::<i32>::new());
+    }
+
+    #[test]
+    fn complex() {
+        assert_eq!(
+            sorted(eval_set("AB&!", vec![vec![0, 1, 2], vec![0, 3, 4]])),
+            vec![1, 2, 3, 4]
+        );
+        assert_eq!(
+            sorted(eval_set("AB|!", vec![vec![0, 1, 2], vec![0, 3, 4]])),
+            vec![]
+        );
+        assert_eq!(
+            sorted(eval_set("AB^", vec![vec![0, 1, 2], vec![0, 3, 4]])),
+            vec![1, 2, 3, 4]
+        );
+        assert_eq!(
+            sorted(eval_set("AB=", vec![vec![0, 1, 2], vec![0, 3, 4]])),
+            vec![0]
+        );
+    }
+
+    #[test]
+    fn empty_sets() {
+        assert_eq!(eval_set("A", vec![vec![]]), Vec::<i32>::new());
+        assert_eq!(eval_set("A!", vec![vec![]]), Vec::<i32>::new());
+        assert_eq!(sorted(eval_set("AB|", vec![vec![], vec![1]])), vec![1]);
+    }
+
+    #[test]
+    #[should_panic(expected = "final stack")]
+    fn empty_formula() {
+        eval_set("", vec![vec![]]);
+    }
+
+    #[test]
+    #[should_panic(expected = "stack underflow")]
+    fn missing_operand() {
+        eval_set("A&", vec![vec![]]);
+    }
+
+    #[test]
+    #[should_panic(expected = "final stack")]
+    fn leftover_values() {
+        eval_set("AA", vec![vec![]]);
+    }
+
+    #[test]
+    #[should_panic(expected = "invalid character")]
+    fn invalid_character() {
+        eval_set("?", vec![vec![]]);
+    }
+
+    #[test]
+    #[should_panic(expected = "not enough sets")]
+    fn missing_set() {
+        eval_set("AB&", vec![vec![1]]);
     }
 }
