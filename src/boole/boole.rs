@@ -16,54 +16,32 @@ pub fn parse(formula: &str) -> Formula {
         match c {
             'A'..='Z' => stack.push(Formula::Var(c)),
             '!' => {
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '!'");
+                let a = stack.pop().expect("parse: stack underflow on '!'");
                 stack.push(Formula::Not(Box::new(a)));
             }
             '&' => {
-                let b = stack
-                    .pop()
-                    .expect("parse: stack underflow on '&'");
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '&'");
+                let b = stack.pop().expect("parse: stack underflow on '&'");
+                let a = stack.pop().expect("parse: stack underflow on '&'");
                 stack.push(Formula::And(Box::new(a), Box::new(b)));
             }
             '|' => {
-                let b = stack
-                    .pop()
-                    .expect("parse: stack underflow on '|'");
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '|'");
+                let b = stack.pop().expect("parse: stack underflow on '|'");
+                let a = stack.pop().expect("parse: stack underflow on '|'");
                 stack.push(Formula::Or(Box::new(a), Box::new(b)));
             }
             '^' => {
-                let b = stack
-                    .pop()
-                    .expect("parse: stack underflow on '^'");
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '^'");
+                let b = stack.pop().expect("parse: stack underflow on '^'");
+                let a = stack.pop().expect("parse: stack underflow on '^'");
                 stack.push(Formula::Xor(Box::new(a), Box::new(b)));
             }
             '>' => {
-                let b = stack
-                    .pop()
-                    .expect("parse: stack underflow on '>'");
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '>'");
+                let b = stack.pop().expect("parse: stack underflow on '>'");
+                let a = stack.pop().expect("parse: stack underflow on '>'");
                 stack.push(Formula::Implies(Box::new(a), Box::new(b)));
             }
             '=' => {
-                let b = stack
-                    .pop()
-                    .expect("parse: stack underflow on '='");
-                let a = stack
-                    .pop()
-                    .expect("parse: stack underflow on '='");
+                let b = stack.pop().expect("parse: stack underflow on '='");
+                let a = stack.pop().expect("parse: stack underflow on '='");
                 stack.push(Formula::Equiv(Box::new(a), Box::new(b)));
             }
             _ => panic!("parse: invalid character '{}'", c),

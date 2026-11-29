@@ -6,54 +6,32 @@ pub fn eval_formula(formula: &str) -> bool {
             '0' => stack.push(false),
             '1' => stack.push(true),
             '!' => {
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '!'");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '!'");
                 stack.push(!a);
             }
             '&' => {
-                let b: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '&'");
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '&'");
+                let b: bool = stack.pop().expect("eval_formula: stack underflow on '&'");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '&'");
                 stack.push(a & b);
             }
             '|' => {
-                let b: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '|'");
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '|'");
+                let b: bool = stack.pop().expect("eval_formula: stack underflow on '|'");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '|'");
                 stack.push(a | b);
             }
             '^' => {
-                let b: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '^'");
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '^'");
+                let b: bool = stack.pop().expect("eval_formula: stack underflow on '^'");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '^'");
                 stack.push(a ^ b);
             }
             '>' => {
-                let b: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '>'");
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '>'");
+                let b: bool = stack.pop().expect("eval_formula: stack underflow on '>'");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '>'");
                 stack.push(!a | b);
             }
             '=' => {
-                let b: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '='");
-                let a: bool = stack
-                    .pop()
-                    .expect("eval_formula: stack underflow on '='");
+                let b: bool = stack.pop().expect("eval_formula: stack underflow on '='");
+                let a: bool = stack.pop().expect("eval_formula: stack underflow on '='");
                 stack.push(a == b);
             }
             _ => panic!("eval_formula: invalid character '{}'", c),
